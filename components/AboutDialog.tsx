@@ -298,7 +298,7 @@ export default function AboutDialog({ onClose, wipeDisabled = false, onWipeBlock
               <div className="mt-2.5 border-t border-neutral-100 px-6 pb-2.5 pt-2.5 dark:border-neutral-800">
                 <div className="flex justify-center">
                   <a
-                    href="https://github.com/yoea/orbit_note"
+                    href="https://github.com/yoea/quiet_orbit"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub 项目地址"

@@ -47,7 +47,7 @@ describe('关于弹窗', () => {
   })
 
   it('A3 GitHub 入口仍在', () => {
-    expect(SRC).toContain('github.com/yoea/orbit_note')
+    expect(SRC).toContain('github.com/yoea/quiet_orbit')
   })
 
   it('A4 ★ GitHub + 版本号是可点击胶囊，且够显眼（用户 2026-10-02 要求）', () => {
@@ -58,7 +58,7 @@ describe('关于弹窗', () => {
     expect(close, '<a> 未闭合').toBeGreaterThan(open)
 
     const pill = SRC.slice(open, close)
-    expect(pill, '胶囊必须指向 GitHub 项目').toContain('github.com/yoea/orbit_note')
+    expect(pill, '胶囊必须指向 GitHub 项目').toContain('github.com/yoea/quiet_orbit')
     expect(pill, '胶囊形状：rounded-full').toContain('rounded-full')
     // 「显眼」的可判定含义两条：文字色不能退到页脚版权那一档的次级灰；
     // 且**浅色端**必须有自己的实色底（品牌紫系，与三色图标底、顶边渐变同族，不引入新颜色）。
