@@ -80,10 +80,19 @@ describe('头像：存储与权限', () => {
     // ★ 2026-11-04 事故：ali-oss 默认签出 http:// 地址，HTTPS 页面里 <img> 一律 onError。
     //   命令行测都是 200，只有浏览器失败 —— 所以两条都要钉住。
     const signAt = src.indexOf('function getSignClient')
-    const secureAt = src.indexOf('secure: true')
     expect(signAt, '找不到 getSignClient').toBeGreaterThan(-1)
-    expect(secureAt, '签名 client 没配 secure: true —— ali-oss 会签出 http 地址').toBeGreaterThan(signAt)
+    // 只在前端 client 自己的函数体里找，避免被 getUploadClient 的 secure: true 误命中
+    expect(src.slice(signAt), '签名 client 没配 secure: true —— ali-oss 会签出 http 地址').toContain('secure: true')
     expect(src, 'signedUrl 没有强制 https 兜底').toContain("replace(/^http:\\/\\//i, 'https://')")
+  })
+
+  it('A4c 内网 client 同样必须 secure: true（ali-oss 默认会走 http://）', () => {
+    const src = code(OSS)
+    const start = src.indexOf('function getUploadClient')
+    const end = src.indexOf('function getSignClient')
+    expect(start, '找不到 getUploadClient').toBeGreaterThan(-1)
+    const body = src.slice(start, end > start ? end : start + 500)
+    expect(body, '上传/读取 client 没配 secure: true —— 内网请求会走明文 HTTP').toContain('secure: true')
   })
 })
 

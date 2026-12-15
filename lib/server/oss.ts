@@ -51,10 +51,18 @@ function credentials(): { accessKeyId: string; accessKeySecret: string } {
 let uploadClient: OSS | null = null
 let signClient: OSS | null = null
 
-/** 上传/删除用（内网 endpoint）。 */
+/** 上传/删除/读取用（内网 endpoint）。 */
 function getUploadClient(): OSS {
   if (!uploadClient) {
-    uploadClient = new OSS({ region: REGION, endpoint: INTERNAL_ENDPOINT, bucket: BUCKET, ...credentials() })
+    uploadClient = new OSS({
+      region: REGION,
+      endpoint: INTERNAL_ENDPOINT,
+      bucket: BUCKET,
+      // ★ 同样必须 secure: true：ali-oss 默认 false 会拼出 http:// 内网地址，
+      //   对象内容与请求签名在内网明文传输；内网也不接受裸 HTTP。
+      secure: true,
+      ...credentials(),
+    })
   }
   return uploadClient
 }
