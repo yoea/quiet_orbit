@@ -37,8 +37,15 @@ export const ENTRY_TEMPLATES: readonly EntryTemplate[] = [
   },
 ]
 
-/** 空正文直接写入模板；已有内容则接在后面，不覆盖正在写的字。 */
+/** 模板标题行（首行）是否已在正文里出现 —— 按整行精确匹配，避免正文里顺带提到名字被误判。 */
+export function templateApplied(current: string, template: EntryTemplate, now: Date = new Date()): boolean {
+  const title = template.build(now).split('\n')[0].trim()
+  return current.split('\n').some((line) => line.trim() === title)
+}
+
+/** 空正文直接写入模板；已有内容追加到末尾；当天该模板已在正文里则不再重复插入。 */
 export function applyTemplateToText(current: string, template: EntryTemplate, now?: Date): string {
+  if (templateApplied(current, template, now)) return current
   const body = template.build(now)
   return current.trim() ? `${current.trimEnd()}\n\n${body}` : body
 }

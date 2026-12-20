@@ -19,7 +19,7 @@ import { locationPatch } from '@/lib/client/location'
 import { fetchWeather } from '@/lib/client/weather'
 import { playSaveSoundIfEnabled } from '@/lib/client/sound'
 import { PROMPTS, nextPromptIndex, reportPromptShown } from '@/lib/client/prompts'
-import { ENTRY_TEMPLATES, applyTemplateToText } from '@/lib/client/entry-templates'
+import { ENTRY_TEMPLATES, applyTemplateToText, templateApplied } from '@/lib/client/entry-templates'
 import { computeStreak } from '@/lib/client/streak'
 import { clearLocalDraft, fetchServerDraft, loadLocalDraft, pickNewer, pushServerDraft, saveLocalDraft } from '@/lib/client/draft-sync'
 import { BRAND_GRADIENT_CLASS, PRIMARY_BUTTON_CLASS } from '@/lib/client/ui'
@@ -432,15 +432,18 @@ export default function DiaryEditor() {
   // 这四件事都在 useMarkdownEditor 里（与详情页编辑态共用一份实现，见该文件顶部注释）。
 
   // 写入预设模板：与 textarea onChange 同一套 state / ref / 草稿同步。
-  // 已有正文时由 applyTemplateToText 追加到末尾，不覆盖正在写的内容。
+  // 已有正文时由 applyTemplateToText 追加到末尾，不覆盖正在写的内容；
+  // 已插入过（textRef 同步更新，连点也拦得住）则原样返回，不再重复追加。
   function insertTemplate(template: (typeof ENTRY_TEMPLATES)[number]) {
     const next = applyTemplateToText(textRef.current, template)
+    if (next === textRef.current) return
     setText(next)
     textRef.current = next
     onDraftChange(next)
   }
 
-  const today = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
+  const now = new Date()
+  const today = now.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
 
   return (
     // ── 布局（2026-10-30 定稿：只缩正文区，其他一律不动）──────────────────────
@@ -526,18 +529,21 @@ export default function DiaryEditor() {
             <span aria-hidden className="shrink-0">💭</span>
             <span>{PROMPTS[promptIdx]}</span>
           </button>
-          {ENTRY_TEMPLATES.map((tpl) => (
-            <button
-              key={tpl.id}
-              type="button"
-              onClick={() => insertTemplate(tpl)}
-              disabled={status === 'saving'}
-              aria-label={`使用预设模板：${tpl.name}`}
-              className="shrink-0 whitespace-nowrap rounded-full border border-violet-200 bg-violet-50 px-2.5 py-px text-xs font-medium leading-5 text-violet-700 active:opacity-60 disabled:opacity-50 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200"
-            >
-              {tpl.name}
-            </button>
-          ))}
+          {ENTRY_TEMPLATES.map((tpl) => {
+            const applied = templateApplied(text, tpl, now)
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => insertTemplate(tpl)}
+                disabled={status === 'saving' || applied}
+                aria-label={applied ? `已插入模板：${tpl.name}` : `使用预设模板：${tpl.name}`}
+                className="shrink-0 whitespace-nowrap rounded-full border border-violet-200 bg-violet-50 px-2.5 py-px text-xs font-medium leading-5 text-violet-700 active:opacity-60 disabled:opacity-50 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200"
+              >
+                {applied ? '已插入' : tpl.name}
+              </button>
+            )
+          })}
         </div>
       )}
       {/* Markdown 工具条：放在**编辑区顶部**（输入框之上）。
