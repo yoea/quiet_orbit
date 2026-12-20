@@ -19,6 +19,7 @@ import { locationPatch } from '@/lib/client/location'
 import { fetchWeather } from '@/lib/client/weather'
 import { playSaveSoundIfEnabled } from '@/lib/client/sound'
 import { PROMPTS, nextPromptIndex, reportPromptShown } from '@/lib/client/prompts'
+import { ENTRY_TEMPLATES, applyTemplateToText } from '@/lib/client/entry-templates'
 import { computeStreak } from '@/lib/client/streak'
 import { clearLocalDraft, fetchServerDraft, loadLocalDraft, pickNewer, pushServerDraft, saveLocalDraft } from '@/lib/client/draft-sync'
 import { BRAND_GRADIENT_CLASS, PRIMARY_BUTTON_CLASS } from '@/lib/client/ui'
@@ -430,6 +431,15 @@ export default function DiaryEditor() {
   // 工具条插入标记后还原选区、预览滚动定位、切换编辑/预览、工具条动作——
   // 这四件事都在 useMarkdownEditor 里（与详情页编辑态共用一份实现，见该文件顶部注释）。
 
+  // 写入预设模板：与 textarea onChange 同一套 state / ref / 草稿同步。
+  // 已有正文时由 applyTemplateToText 追加到末尾，不覆盖正在写的内容。
+  function insertTemplate(template: (typeof ENTRY_TEMPLATES)[number]) {
+    const next = applyTemplateToText(textRef.current, template)
+    setText(next)
+    textRef.current = next
+    onDraftChange(next)
+  }
+
   const today = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
 
   return (
@@ -504,16 +514,31 @@ export default function DiaryEditor() {
           </button>
         </div>
       )}
-      {/* 每日提示：随机一句，点击换一条（写作灵感）。显示条件见 isPromptVisible（偏好开关）。 */}
+      {/* 每日提示 + 预设模板：同一行；两者都受 isPromptVisible（「显示每日提示及模板」开关）控制。
+          提示点击换一条（写作灵感），模板按钮显示模板名称、点击写入模板正文。 */}
       {isPromptVisible && (
-        <button
-          onClick={() => setPromptIdx(nextPromptIndex(promptIdx))}
-          aria-label="换一条写作提示"
-          className="mb-2 flex items-start gap-1.5 text-left text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 active:opacity-60"
-        >
-          <span aria-hidden className="shrink-0">💭</span>
-          <span>{PROMPTS[promptIdx]}</span>
-        </button>
+        <div className="mb-2 flex items-start gap-2">
+          <button
+            onClick={() => setPromptIdx(nextPromptIndex(promptIdx))}
+            aria-label="换一条写作提示"
+            className="flex min-w-0 flex-1 items-start gap-1.5 text-left text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 active:opacity-60"
+          >
+            <span aria-hidden className="shrink-0">💭</span>
+            <span>{PROMPTS[promptIdx]}</span>
+          </button>
+          {ENTRY_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              onClick={() => insertTemplate(tpl)}
+              disabled={status === 'saving'}
+              aria-label={`使用预设模板：${tpl.name}`}
+              className="shrink-0 whitespace-nowrap rounded-full border border-violet-200 bg-violet-50 px-2.5 py-px text-xs font-medium leading-5 text-violet-700 active:opacity-60 disabled:opacity-50 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200"
+            >
+              {tpl.name}
+            </button>
+          ))}
+        </div>
       )}
       {/* Markdown 工具条：放在**编辑区顶部**（输入框之上）。
           原先在输入框下方——手机输入时键盘从底部弹出会把整条盖住，工具条等于不可用

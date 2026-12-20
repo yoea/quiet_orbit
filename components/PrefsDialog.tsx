@@ -136,7 +136,7 @@ export default function PrefsDialog({ onClose }: { onClose: () => void }) {
     { group: '记录', key: LOCATION_KEY, label: '保存时记录位置', hint: '关闭后保存日记不再请求定位', enabled: locationEnabled, setEnabled: setLocationEnabled },
     { group: '记录', key: WEATHER_KEY, label: '保存时记录天气', hint: '关闭后保存日记不再获取实时天气', enabled: saveWeather, setEnabled: setSaveWeather },
     { group: '记录', key: GEOCODE_KEY, label: '自动补全地点名', hint: '关闭后不会自动把坐标转为地名', enabled: autoPlaceName, setEnabled: setAutoPlaceName },
-    { group: '写作页', key: PROMPT_KEY, label: '显示每日提示', hint: '首页输入框上方的写作灵感提示', enabled: showPrompt, setEnabled: setShowPrompt },
+    { group: '写作页', key: PROMPT_KEY, label: '显示每日提示及模板', hint: '首页输入框上方的提示与预设模板', enabled: showPrompt, setEnabled: setShowPrompt },
     { group: '写作页', key: STREAK_KEY, label: '显示连续写作天数', hint: '首页日期旁显示连续写了 N 天', enabled: showStreak, setEnabled: setShowStreak },
     { group: '写作页', key: OTD_KEY, label: '显示去年的今天', hint: '首页顶部往年今日回忆卡片', enabled: showOtd, setEnabled: setShowOtd },
     { group: '日记列表与详情', key: HEATMAP_KEY, label: '显示写作热力图', hint: '日记页顶部固定的写作热力图', enabled: heatmap, setEnabled: setHeatmap },
